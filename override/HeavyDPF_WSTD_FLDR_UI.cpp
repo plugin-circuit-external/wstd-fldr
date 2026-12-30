@@ -11,6 +11,9 @@
 #include "veramobd.hpp"
 #include "wstdcolors.hpp"
 
+#include <deque>
+#include <functional>
+
 START_NAMESPACE_DISTRHO
 
 // --------------------------------------------------------------------------------------------------------------------
@@ -82,8 +85,7 @@ protected:
     */
     void onImGuiDisplay() override
     {
-        if (ImGui::GetCurrentContext()->InputEventsQueue.empty())
-            sendRelease();
+        sendHeld();
 
         const float width = getWidth();
         const float height = getHeight();
@@ -253,27 +255,71 @@ protected:
 
    /**
       ImGui drops a movement that comes in the same frame as the release after it, and with it the whole of a very quick drag.
-      So the release waits until ImGui has seen all before it.
+      So a release waits until ImGui has seen all before it, and what comes after the release waits behind it.
     */
     bool onMouse(const MouseEvent& event) override
     {
-        sendRelease();
-        if (event.press)
+        if (held.empty() && event.press)
             return UI::onMouse(event);
-        release = event;
-        releaseWaits = true;
+        if (! event.press)
+        {
+            // A browser may tell the last movement only after the release, which has the position, too
+            MotionEvent last;
+            last.mod = event.mod;
+            last.flags = event.flags;
+            last.time = event.time;
+            last.pos = event.pos;
+            last.absolutePos = event.absolutePos;
+            onMotion(last);
+        }
+        held.push_back({! event.press, [this, event] { UI::onMouse(event); }});
         return true;
     }
 
-    void sendRelease()
+    bool onMotion(const MotionEvent& event) override
     {
-        if (releaseWaits)
-            UI::onMouse(release);
-        releaseWaits = false;
+        if (held.empty())
+            return UI::onMotion(event);
+        held.push_back({false, [this, event] { UI::onMotion(event); }});
+        return false;
     }
 
-    MouseEvent release;
-    bool releaseWaits = false;
+    bool onScroll(const ScrollEvent& event) override
+    {
+        if (held.empty())
+            return UI::onScroll(event);
+        held.push_back({false, [this, event] { UI::onScroll(event); }});
+        return true;
+    }
+
+    bool onKeyboard(const KeyboardEvent& event) override
+    {
+        if (held.empty())
+            return UI::onKeyboard(event);
+        held.push_back({false, [this, event] { UI::onKeyboard(event); }});
+        return false;
+    }
+
+   /**
+      Once per frame: the oldest release and what came after it, up to the next release.
+    */
+    void sendHeld()
+    {
+        if (held.empty() || ! ImGui::GetCurrentContext()->InputEventsQueue.empty())
+            return;
+        do
+        {
+            held.front().send();
+            held.pop_front();
+        } while (! held.empty() && ! held.front().isRelease);
+    }
+
+    struct HeldEvent
+    {
+        bool isRelease;
+        std::function<void()> send;
+    };
+    std::deque<HeldEvent> held;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ImGuiPluginUI)
 };

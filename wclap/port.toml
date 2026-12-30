@@ -26,6 +26,14 @@ license = "GPL-3.0-only"
 url = "https://github.com/Wasted-Audio/wstd.cmpnnts"
 notice = ["dep/wstd.cmpnnts/LICENSE"]
 
+# The colours of the editor. Its folder also has the licence of the font, see below
+[[component]]
+name = "wstd.clrs"
+license = "GPL-3.0-only"
+url = "https://github.com/Wasted-Audio/wstd.clrs"
+paths = ["dep/wstd.clrs"]
+notice = ["dep/wstd.clrs/LICENSE"]
+
 [[component]]
 name = "DPF-Widgets"
 license = "ISC"

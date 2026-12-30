@@ -43,7 +43,8 @@ Not tested: the page in a native host, touch.
 - `HvMessageQueue.c`: the first 32 messages have their memory from the start, so `process()` doesn't allocate.
 - `override/HeavyDPF_WSTD_FLDR_UI.cpp`: the question for the audio input, meant for DPF's own web page, is left out. Each control reports where
   its drag begins and ends. The original reported a begin only for a double click or the switch, and an end only from the last knob.
-  A release of the mouse waits until ImGui has seen the movement before it. In WebKit a drag quicker than one picture was lost.
+  A release of the mouse waits until ImGui has seen the movement before it, and what follows waits behind it, in order. In WebKit a drag quicker
+  than one picture was lost.
   A drag of the same length changes a knob equally at every pixel density, as the original does at 100 %. It counted the pixels of the screen,
   so at 200 % its knobs turned twice as fast.
 - `.gitmodules`: addresses with https, which need no account.
