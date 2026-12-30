@@ -32,8 +32,6 @@ Mix 50 %) the release nearly cancels itself out, -60 dB instead of -15 dB. hvcc 
 it. With that one line fixed, the original built for ARM is
 -52 to -60 dB apart from this build. The rest comes from ARM code that works on four samples at a time.
 
-As in the original, the knobs count pixels of the screen: at a pixel density of 2 they turn twice as fast.
-
 Not tested: the page in a native host, touch.
 
 ## What was changed
@@ -46,5 +44,7 @@ Not tested: the page in a native host, touch.
 - `override/HeavyDPF_WSTD_FLDR_UI.cpp`: the question for the audio input, meant for DPF's own web page, is left out. Each control reports where
   its drag begins and ends. The original reported a begin only for a double click or the switch, and an end only from the last knob.
   A release of the mouse waits until ImGui has seen the movement before it. In WebKit a drag quicker than one picture was lost.
+  A drag of the same length changes a knob equally at every pixel density, as the original does at 100 %. It counted the pixels of the screen,
+  so at 200 % its knobs turned twice as fast.
 - `.gitmodules`: addresses with https, which need no account.
 

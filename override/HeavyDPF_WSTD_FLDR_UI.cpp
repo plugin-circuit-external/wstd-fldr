@@ -132,6 +132,16 @@ protected:
             percstep = 0.1f;
         }
 
+        // The mouse moves in pixels of the screen: the same way on it is the same change at every scale factor
+        const float pixels = getScaleFactor();
+        io.MouseDragThreshold = 6.0f * pixels;
+        io.MouseDoubleClickMaxDist = 6.0f * pixels;
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+        {
+            elevstep /= pixels;
+            percstep /= pixels;
+        }
+
         ImGui::PushFont(titleBarFont);
         if (ImGui::Begin("WSTD FLDR", nullptr, ImGuiWindowFlags_NoResize + ImGuiWindowFlags_NoCollapse + ImGuiWindowFlags_NoScrollbar))
         {
