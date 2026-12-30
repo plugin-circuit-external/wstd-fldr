@@ -1,0 +1,27 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundle if it passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: wstd-fldr
+      submodules: >-
+        dep/dpf
+        dep/dpf//dgl/src/pugl-upstream
+        dep/dpf-widgets
+        dep/wstd.clrs
+        dep/wstd.cmpnnts
+      release: ${{ inputs.release == true }}

@@ -3,7 +3,7 @@
  */
 
 #include "DistrhoUI.hpp"
-#ifdef DISTRHO_OS_WASM
+#if defined(DISTRHO_OS_WASM) && !defined(DISTRHO_PLUGIN_TARGET_CLAP)
 #include "DistrhoStandaloneUtils.hpp"
 #endif
 #include "ResizeHandle.hpp"
@@ -85,7 +85,7 @@ protected:
         const float height = getHeight();
         const float margin = 0.0f;
         auto scaleFactor = getScaleFactor();
-        #ifdef DISTRHO_OS_WASM
+        #if defined(DISTRHO_OS_WASM) && !defined(DISTRHO_PLUGIN_TARGET_CLAP)
         static bool inputActive = false;
         #endif
 
@@ -134,7 +134,7 @@ protected:
             ImGui::Dummy(ImVec2(0.0f, 6.0f * scaleFactor));
             ImGui::PushFont(defaultFont);
 
-            #ifdef DISTRHO_OS_WASM
+            #if defined(DISTRHO_OS_WASM) && !defined(DISTRHO_PLUGIN_TARGET_CLAP)
             if (!inputActive)
             {
                 ImGui::OpenPopup("Activate");
@@ -170,6 +170,10 @@ protected:
                 }
                 setParameterValue(0, ffldr);
             }
+            else if (ImGui::IsItemActivated())
+                editParameter(0, true);
+            if (ImGui::IsItemDeactivated())
+                editParameter(0, false);
             ImGui::PopStyleColor(2);
             ImGui::SameLine();
 
@@ -200,6 +204,8 @@ protected:
                         setParameterValue(1, flmtr);
                     }
                 }
+                if (ImGui::IsItemDeactivated())
+                    editParameter(1, false);
                 ImGui::PopStyleColor(5);
             }
             ImGui::EndGroup();
@@ -218,15 +224,13 @@ protected:
                 }
                 setParameterValue(2, fmix);
             }
+            else if (ImGui::IsItemActivated())
+                editParameter(2, true);
+            if (ImGui::IsItemDeactivated())
+                editParameter(2, false);
             ImGui::PopStyleColor(2);
 
 
-            if (ImGui::IsItemDeactivated())
-            {
-                editParameter(0, false);
-                editParameter(1, false);
-                editParameter(2, false);
-            }
             ImGui::PopFont();
         }
         ImGui::PopFont();

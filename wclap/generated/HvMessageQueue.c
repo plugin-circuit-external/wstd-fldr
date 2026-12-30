@@ -21,6 +21,14 @@ hv_size_t mq_initWithPoolSize(HvMessageQueue *q, hv_size_t poolSizeKB) {
   q->head = NULL;
   q->tail = NULL;
   q->pool = NULL;
+  // changed for WebAssembly: made here, so that process() doesn't have to allocate them
+  for (int i = 0; i < 32; ++i) {
+    MessageNode *n = (MessageNode *) hv_malloc(sizeof(MessageNode));
+    hv_assert(n != NULL);
+    n->prev = NULL;
+    n->next = q->pool;
+    q->pool = n;
+  }
   return mp_init(&q->mp, poolSizeKB);
 }
 

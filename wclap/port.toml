@@ -1,0 +1,61 @@
+title = "WSTD FLDR"
+description = "Simple wave folder with a limiter"
+authors = ["Wasted Audio"]
+license = "GPL-3.0-or-later"
+homepage = "https://wasted.audio/software/wstd_fldr"
+
+[upstream]
+repository = "https://github.com/Wasted-Audio/wstd-fldr"
+commit = "96c96878ac84a76d5b4d88dfe0e42c7cebd43379"
+changes = "Built for WebAssembly, with the editor as a separate web module. The C++ code that hvcc generates from the patch is included. A reset ends what still sounds, and knobs report where a drag begins and ends."
+
+# The runtime (Hv*, HeavyContext*) that hvcc copies beside the code it generates. The Heavy*WSTD_FLDR files in the same folder
+# are the plugin's own
+[[component]]
+name = "Heavy runtime (hvcc)"
+license = "ISC"
+url = "https://github.com/Wasted-Audio/hvcc"
+copyright = ["Copyright (c) 2014-2018 Enzien Audio Ltd."]
+paths = ["wclap/generated"]
+notice = ["wclap/generated/HeavyContext.cpp"]
+
+# Its patches fldr~ and lmtr~ are compiled into the generated code
+[[component]]
+name = "wstd.cmpnnts"
+license = "GPL-3.0-only"
+url = "https://github.com/Wasted-Audio/wstd.cmpnnts"
+notice = ["dep/wstd.cmpnnts/LICENSE"]
+
+[[component]]
+name = "DPF-Widgets"
+license = "ISC"
+url = "https://github.com/Wasted-Audio/DPF-Widgets"
+copyright = ["Copyright (C) 2021 Jean Pierre Cimalando", "Copyright (C) 2021-2024 Filipe Coelho"]
+paths = ["dep/dpf-widgets/generic/ResizeHandle.hpp", "dep/dpf-widgets/opengl/DearImGui.cpp", "dep/dpf-widgets/opengl/DearImGui.hpp"]
+notice = ["dep/dpf-widgets/opengl/DearImGui.cpp"]
+
+# All text of the editor, compiled in as an array (veramobd.hpp)
+[[component]]
+name = "Bitstream Vera Sans Mono Bold"
+kind = "font"
+license = "Bitstream-Vera"
+url = "https://www.gnome.org/fonts/"
+copyright = ["Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc."]
+notice = ["dep/wstd.clrs/Bitstream_Vera_License.txt"]
+
+# Compiled into DPF's Resources.cpp
+[[component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["dep/dpf/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+# Dear ImGui's built-in font
+[[component]]
+name = "ProggyClean"
+kind = "font"
+license = "MIT"
+url = "https://github.com/bluescan/proggyfonts"
+copyright = ["Copyright (c) 2004, 2005 Tristan Grimmer"]
+notice = ["dep/dpf-widgets/opengl/DearImGui/imgui_draw.cpp:4638-4644"]
