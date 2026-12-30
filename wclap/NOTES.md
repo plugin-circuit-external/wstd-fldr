@@ -14,7 +14,7 @@ and Python 3.12, in the root of this repository with its submodules `heavylib` a
     hvcc WSTD_FLDR.pd -m WSTD_FLDR.json -n WSTD_FLDR -o out -g dpf -p dep/heavylib/ dep/ --copyright "Copyright (c) Wasted Audio 2023 - GPL-3.0-or-later"
 
 `generated/` is `out/plugin/source` without the Makefile and the generated editor, which the original replaces by the one in `override/`,
-too. The first commit has it unchanged, the next one what is listed below. After a change to the patch, do both again.
+too. The first commit has it unchanged, the later ones what is listed below. After a change to the patch, do both again.
 
 ## What works
 
@@ -32,6 +32,8 @@ Mix 50 %) the release nearly cancels itself out, -60 dB instead of -15 dB. hvcc 
 it. With that one line fixed, the original built for ARM is
 -52 to -60 dB apart from this build. The rest comes from ARM code that works on four samples at a time.
 
+As in the original, the knobs count pixels of the screen: at a pixel density of 2 they turn twice as fast.
+
 Not tested: the page in a native host, touch.
 
 ## What was changed
@@ -43,5 +45,6 @@ Not tested: the page in a native host, touch.
 - `HvMessageQueue.c`: the first 32 messages have their memory from the start, so `process()` doesn't allocate.
 - `override/HeavyDPF_WSTD_FLDR_UI.cpp`: the question for the audio input, meant for DPF's own web page, is left out. Each control reports where
   its drag begins and ends. The original reported a begin only for a double click or the switch, and an end only from the last knob.
+  A release of the mouse waits until ImGui has seen the movement before it. In WebKit a drag quicker than one picture was lost.
 - `.gitmodules`: addresses with https, which need no account.
 

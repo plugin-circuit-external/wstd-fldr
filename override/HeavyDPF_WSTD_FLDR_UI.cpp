@@ -6,6 +6,7 @@
 #if defined(DISTRHO_OS_WASM) && !defined(DISTRHO_PLUGIN_TARGET_CLAP)
 #include "DistrhoStandaloneUtils.hpp"
 #endif
+#include "DearImGui/imgui_internal.h"
 #include "ResizeHandle.hpp"
 #include "veramobd.hpp"
 #include "wstdcolors.hpp"
@@ -81,6 +82,9 @@ protected:
     */
     void onImGuiDisplay() override
     {
+        if (ImGui::GetCurrentContext()->InputEventsQueue.empty())
+            sendRelease();
+
         const float width = getWidth();
         const float height = getHeight();
         const float margin = 0.0f;
@@ -236,6 +240,30 @@ protected:
         ImGui::PopFont();
         ImGui::End();
     }
+
+   /**
+      ImGui drops a movement that comes in the same frame as the release after it, and with it the whole of a very quick drag.
+      So the release waits until ImGui has seen all before it.
+    */
+    bool onMouse(const MouseEvent& event) override
+    {
+        sendRelease();
+        if (event.press)
+            return UI::onMouse(event);
+        release = event;
+        releaseWaits = true;
+        return true;
+    }
+
+    void sendRelease()
+    {
+        if (releaseWaits)
+            UI::onMouse(release);
+        releaseWaits = false;
+    }
+
+    MouseEvent release;
+    bool releaseWaits = false;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ImGuiPluginUI)
 };
